@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.5](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.4...v1.1.5) (2026-12-04)
+
+### Bug Fixes
+
+* **webview:** 🐛 keep conversation details visible across list updates ([85c9339](https://github.com/cixiangtao/codex-project-chats/commit/85c9339e20181ed2c3f97a35950084bf9b9a7515))
+
 ## [1.1.4](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.3...v1.1.4) (2026-11-25)
 
 ### Bug Fixes
