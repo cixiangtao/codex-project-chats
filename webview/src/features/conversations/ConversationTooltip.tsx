@@ -25,7 +25,7 @@ export function ConversationTooltip({ tooltip }: { tooltip: Tooltip }) {
       hidden={!target}
       onPointerEnter={tooltip.cancel}
       onPointerLeave={() => {
-        if (!tooltip.anchor.current?.matches(':focus-visible')) tooltip.leave();
+        if (!target?.button.matches(':focus-visible')) tooltip.leave();
       }}
     >
       {target ? (

@@ -28,16 +28,14 @@ const initialState: ViewState = {
 /** Compose host state with the interface; capture focus before applying each host update. */
 export function App({ host }: { host: WebviewApi }) {
   const [state, setState] = useState(initialState);
-  const tooltip = useTooltip();
-  const { hide } = tooltip;
+  const tooltip = useTooltip(state);
   const { register, remember } = useConversationFocus(state);
   const receive = useCallback(
     (next: ViewState) => {
       remember();
-      hide();
       setState(next);
     },
-    [remember, hide],
+    [remember],
   );
   const send = useHostBridge(host, receive);
 
