@@ -139,6 +139,25 @@ test('hover details preserve long titles as text and Escape dismisses them', asy
   expect(row().hasAttribute('aria-describedby')).toBe(false);
 });
 
+test('refresh updates visible details and respects Escape on a focused row', async () => {
+  await receive(state());
+  await interact(() => row().focus());
+  await advance(32);
+  const tooltip = document.getElementById('chat-tooltip')!;
+  expect(tooltip.hidden).toBe(false);
+
+  const updated = state();
+  updated.groups[0]!.chats[0]!.title = 'Updated conversation';
+  await receive(updated);
+  expect(document.activeElement).toBe(row());
+  expect(tooltip.querySelector('.chat-tooltip-title')?.textContent).toBe('Updated conversation');
+  expect(row().getAttribute('aria-describedby')).toBe(tooltip.id);
+
+  await interact(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+  await receive(state());
+  expect(tooltip.hidden).toBe(true);
+});
+
 test('the visible clock updates row labels without replacing nodes or requesting history', async () => {
   await receive(state());
   const original = row();
