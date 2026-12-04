@@ -1,0 +1,107 @@
+name: Publish to Marketplace
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketplace-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Identify version changes on main
+        id: version
+        run: |
+          current=$(node -p "require('./package.json').version")
+          previous=$(git show HEAD^:package.json | jq -er .version)
+          if [[ "$current" != "$previous" ]]; then
+            node scripts/check-release.mjs
+            echo "release=$current" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: version
+    if: needs.version.outputs.release != ''
+    environment: marketplace
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      ARCHIVE: release-artifact/codex-project-chats-${{ needs.version.outputs.release }}.vsix
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: codex-project-chats-vsix
+          path: release-artifact
+      - name: Check the CI package and look for a matching public version
+        id: probe
+        run: |
+          python3 scripts/verify-vsix.py "$ARCHIVE"
+          if python3 scripts/marketplace.py "$ARCHIVE"; then
+            echo 'public=true' >> "$GITHUB_OUTPUT"
+          else
+            rc=$?
+            [[ "$rc" == 10 ]] || exit "$rc"
+          fi
+      - if: steps.probe.outputs.public != 'true'
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+      - if: steps.probe.outputs.public != 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - if: steps.probe.outputs.public != 'true'
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Publish with Marketplace Trusted Publishing
+        if: steps.probe.outputs.public != 'true'
+        run: pnpm exec vsce publish --oidc --skip-duplicate --packagePath "$ARCHIVE"
+      - name: Compare the public extension payload with the CI package
+        if: steps.probe.outputs.public != 'true'
+        run: python3 scripts/marketplace.py "$ARCHIVE" --wait
+
+  tag:
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: v${{ needs.version.outputs.release }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Record the verified release commit
+        run: |
+          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$RELEASE_TAG" -f sha="$RELEASE_SHA" --silent; then
+            echo "Checking whether the release tag already exists"
+          fi
+          recorded=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)
+          test "$recorded" = "$RELEASE_SHA"

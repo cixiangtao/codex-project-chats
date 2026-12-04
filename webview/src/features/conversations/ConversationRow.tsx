@@ -40,11 +40,11 @@ export function ConversationRow({
       aria-label={t(active ? 'openingLabel' : 'openLabel', { title: chat.title, time: recency })}
       aria-busy={active}
       aria-describedby={tooltip.target?.chat.id === chat.id ? 'chat-tooltip' : undefined}
-      onPointerEnter={(event) => tooltip.enter(event.currentTarget, chat, chat.cwd)}
+      onPointerEnter={(event) => tooltip.enter(event.currentTarget)}
       onPointerLeave={(event) => {
         if (!event.currentTarget.matches(':focus-visible')) tooltip.leave();
       }}
-      onFocus={(event) => tooltip.focus(event.currentTarget, chat, chat.cwd)}
+      onFocus={(event) => tooltip.focus(event.currentTarget)}
       onBlur={tooltip.leave}
       onClick={() => {
         tooltip.hide();
