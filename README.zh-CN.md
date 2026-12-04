@@ -72,7 +72,7 @@
 
 ## 发布方式
 
-使用 release-it 在本地同步版本号和生成更新日志，通过 CI 后打包 VSIX，在 Marketplace 发布者后台手动上传。公开包校验通过后再记录版本标签。具体命令参阅[发布说明](https://github.com/cixiangtao/codex-project-chats/blob/main/docs/releasing.md)。不会创建 GitHub Release，也不会发布 npm 包。
+使用 release-it 在本地同步版本号和生成更新日志，版本改动合入主分支并通过 CI 后，GitHub Actions 自动将该次 CI 的 VSIX 发布到 Marketplace，逐文件校验公开包后记录版本标签。具体命令参阅[发布说明](https://github.com/cixiangtao/codex-project-chats/blob/main/docs/releasing.md)。不会创建 GitHub Release，也不会发布 npm 包。
 
 ## 开发
 

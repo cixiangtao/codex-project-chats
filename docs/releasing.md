@@ -1,8 +1,8 @@
 # Marketplace releases
 
-Marketplace packages are uploaded manually. release-it prepares the version and changelog locally; it does not commit, create tags, push, publish an npm package, or create a GitHub Release. Its Git initialization fetches remote refs to determine the changelog baseline, so preparation needs access to the Git remote. No publishing credentials are required.
+GitHub Actions publishes version changes on main through Marketplace Trusted Publishing after CI succeeds. release-it prepares the version and changelog locally; it does not commit, create tags, push, publish an npm package, or create a GitHub Release. Its Git initialization fetches remote refs to determine the changelog baseline, so preparation needs access to the Git remote. No publishing credentials are required.
 
-The previous disabled Release Please / Microsoft Entra workflow has been removed. Existing remote App credentials and repository variables are not managed by this local configuration.
+Configure Trusted Publishing once in the [publisher dashboard](https://marketplace.visualstudio.com/manage/publishers/cixiangtao). Use owner `cixiangtao`, repository `codex-project-chats`, workflow `release.yml`, and GitHub environment `marketplace`. The workflow exchanges its GitHub OIDC identity for short-lived Marketplace access.
 
 ## Prepare a version
 
@@ -46,22 +46,9 @@ To generate documentation screenshots with synthetic data, run `pnpm run preview
 
 ## Upload and verify
 
-1. Download the inspected VSIX from the merged commit's CI artifact into `release-artifact/<version>/`, or rebuild from that exact commit and run `python3 scripts/verify-vsix.py <package.vsix>`. Retain the commit SHA and package checksum beside the inspected package. Ordinary `pnpm run package` builds go to `release-artifact/codex-project-chats-<version>.vsix`; `python3 scripts/verify-vsix.py` checks that default output. The directory is created automatically and ignored by Git. A new build can replace the same version's ordinary output, so preserve the exact inspected upload in its version subdirectory. Pass `--out <path>` to override the build output location when needed.
-2. The maintainer opens the [publisher management page](https://marketplace.visualstudio.com/manage/publishers/cixiangtao), selects the existing **Codex Project Chats** extension, and uploads the VSIX as an update. Keep publisher `cixiangtao` and extension ID `codex-project-chats` unchanged. For agent-assisted releases, the agent prepares and inspects the package and the maintainer performs the browser upload.
-3. Wait for Marketplace validation. An accepted upload is submitted, not yet a public release. Once public, verify every extension payload file against the inspected local package:
-
-   ```sh
-   pnpm run release:verify release-artifact/<version>/codex-project-chats-<version>.vsix
-   ```
-
-4. Only after public payload verification succeeds, record a lightweight tag at the exact merged commit:
-
-   ```sh
-   git tag v<version> <merged-commit-sha>
-   git push origin refs/tags/v<version>
-   ```
-
-A tag does not trigger an upload. Never tag a pending or mismatched Marketplace package. If validation is still pending, keep the inspected artifact and retry public verification later; do not invent another version to hide a pending upload.
+1. After the version PR passes CI and merges, the main-branch CI builds and inspects the VSIX. The **Publish to Marketplace** workflow reads the version change and retrieves that exact CI run’s package.
+2. The publisher checks for an existing matching public version before uploading. After upload it compares the public extension files with the CI artifact. Only a successful comparison allows the tag job to create or verify the lightweight version tag at the merged commit.
+3. For a delayed validation or authentication failure, resolve the reported cause and rerun the failed jobs on the same release run. Preserve the version and artifact. Investigate any payload or tag mismatch before retrying.
 
 ## Retry preparation
 
