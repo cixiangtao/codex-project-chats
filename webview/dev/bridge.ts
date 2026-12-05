@@ -25,7 +25,7 @@ globalThis.acquireVsCodeApi = () => ({
   },
   postMessage: (message) => {
     if (message.type === 'scope') state = { ...state, scope: message.value };
-    if (message.type === 'search') state = { ...state, search: message.value };
+    if (message.type === 'search') state = { ...state, search: message.value.trim() };
     if (message.type === 'open') {
       const footer = document.getElementById('footer');
       if (footer)

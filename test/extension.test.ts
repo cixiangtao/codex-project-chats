@@ -133,6 +133,26 @@ test('load more during search debounce cannot reuse the previous search cursor',
   });
 });
 
+test('ignores searches that only change surrounding whitespace and preserves pagination', async () => {
+  const fixture = await setup();
+  await fixture.ready();
+  fixture.messages.fire({ type: 'search', value: '   ' });
+  await vi.advanceTimersByTimeAsync(220);
+  expect(mocks.list).toHaveBeenCalledTimes(1);
+
+  mocks.list.mockResolvedValueOnce({ ...page('thread-match'), nextCursor: 'second' });
+  fixture.messages.fire({ type: 'search', value: '  match  ' });
+  await vi.advanceTimersByTimeAsync(220);
+  expect(mocks.list).toHaveBeenLastCalledWith(['/fixture'], 'match', null);
+
+  fixture.messages.fire({ type: 'search', value: 'match ' });
+  await vi.advanceTimersByTimeAsync(220);
+  expect(mocks.list).toHaveBeenCalledTimes(2);
+  fixture.messages.fire({ type: 'more' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(mocks.list).toHaveBeenLastCalledWith(['/fixture'], 'match', 'second');
+});
+
 test('a slower old search cannot replace a newer result', async () => {
   const older = Promise.withResolvers<ChatPage>();
   mocks.list.mockReturnValueOnce(older.promise).mockResolvedValueOnce(page('thread-newer'));
