@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.6](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.5...v1.1.6) (2026-12-05)
+
+### Bug Fixes
+
+* **search:** 🐛 ignore whitespace around sidebar queries ([6c2fa35](https://github.com/cixiangtao/codex-project-chats/commit/6c2fa35a113f9dd54c5d429b8861dc558de79a4e))
+
 ## [1.1.5](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.4...v1.1.5) (2026-12-04)
 
 ### Bug Fixes
