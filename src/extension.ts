@@ -130,6 +130,7 @@ class ProjectChatsView implements vscode.WebviewViewProvider, vscode.Disposable 
         await Promise.all([this.refresh(), this.context.workspaceState.update('scope', this.scope)]);
         break;
       case 'search':
+        if (message.value === this.search) break;
         this.search = message.value;
         // The previous list's cursor cannot paginate the new search.
         this.cursor = null;

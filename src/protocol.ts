@@ -30,7 +30,7 @@ export function parseWebviewMessage(value: unknown): WebviewMessage | undefined 
       if (value.value === 'current' || value.value === 'all') return { type: 'scope', value: value.value };
       break;
     case 'search':
-      if (typeof value.value === 'string') return { type: 'search', value: value.value.slice(0, 200) };
+      if (typeof value.value === 'string') return { type: 'search', value: value.value.slice(0, 200).trim() };
       break;
     case 'open':
       if (typeof value.id === 'string' && /^[a-z0-9_-]{8,128}$/i.test(value.id)) return { type: 'open', id: value.id };
