@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.7](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.6...v1.1.7) (2026-12-06)
+
+### Bug Fixes
+
+* **webview:** 🐛 keep keyboard focus below the sticky sidebar header ([bb3f42e](https://github.com/cixiangtao/codex-project-chats/commit/bb3f42e37ba0af07d9954cbd3f132ebbc975d5ee))
+
 ## [1.1.6](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.5...v1.1.6) (2026-12-05)
 
 ### Bug Fixes
