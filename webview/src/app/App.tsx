@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { ViewState } from '../../../src/protocol';
 import { ScopeSwitcher } from '../components/header/ScopeSwitcher';
@@ -28,6 +28,26 @@ const initialState: ViewState = {
 /** Compose host state with the interface; capture focus before applying each host update. */
 export function App({ host }: { host: WebviewApi }) {
   const [state, setState] = useState(initialState);
+  const header = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const element = header.current;
+    if (!element) return;
+    const root = document.documentElement;
+    // Reserve space for the sticky header when the browser scrolls a focused row into view.
+    const update = () => {
+      root.style.setProperty(
+        '--sidebar-header-height',
+        `${element.getBoundingClientRect().height}px`,
+      );
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--sidebar-header-height');
+    };
+  }, []);
   const tooltip = useTooltip(state);
   const { register, remember } = useConversationFocus(state);
   const receive = useCallback(
@@ -41,7 +61,7 @@ export function App({ host }: { host: WebviewApi }) {
 
   return (
     <>
-      <header>
+      <header ref={header}>
         <ScopeSwitcher scope={state.scope} send={send} />
         <SearchInput value={state.search} send={send} />
         <Toolbar state={state} send={send} />
