@@ -15,6 +15,7 @@ let dispose: () => void;
 const postMessage = vi.fn<(message: WebviewMessage) => void>();
 const setState = vi.fn();
 const getState = vi.fn<() => unknown>();
+const disconnectResizeObserver = vi.fn();
 
 function state(overrides: Partial<ViewState> = {}): ViewState {
   return {
@@ -72,6 +73,13 @@ beforeEach(async () => {
   vi.clearAllMocks();
   getState.mockReturnValue(undefined);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect = disconnectResizeObserver;
+    },
+  );
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   vi.stubGlobal('acquireVsCodeApi', () => ({ getState, setState, postMessage }));
   document.body.innerHTML =
@@ -246,6 +254,8 @@ test('unmount removes message listeners, hover details, and pending clock work',
   await receive(state({ count: 0, groups: [] }));
   expect(document.getElementById('summary')?.textContent).toBe(before);
   expect(document.getElementById('chat-tooltip')).toBeNull();
+  expect(disconnectResizeObserver).toHaveBeenCalledOnce();
+  expect(document.documentElement.style.getPropertyValue('--sidebar-header-height')).toBe('');
   expect(vi.getTimerCount()).toBe(0);
 });
 
