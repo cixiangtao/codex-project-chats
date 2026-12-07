@@ -1,7 +1,14 @@
 import type { ViewState } from '../../../../src/protocol';
 import type { SendMessage } from '../../host/types';
 import { useStrings } from '../../i18n/context';
-export function StatusArea({ state, send }: { state: ViewState; send: SendMessage }) {
+
+interface StatusAreaProps {
+  state: ViewState;
+  send: SendMessage;
+  onViewAll: () => void;
+}
+
+export function StatusArea({ state, send, onViewAll }: StatusAreaProps) {
   const { t } = useStrings();
   const missing = state.scope === 'current' && !state.hasWorkspace;
   return (
@@ -25,7 +32,7 @@ export function StatusArea({ state, send }: { state: ViewState; send: SendMessag
           id="empty-action"
           type="button"
           hidden={state.scope !== 'current'}
-          onClick={() => send({ type: 'scope', value: 'all' })}
+          onClick={onViewAll}
         >
           {t('viewAll')}
         </button>

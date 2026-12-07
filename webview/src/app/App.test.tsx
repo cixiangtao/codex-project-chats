@@ -309,6 +309,22 @@ test('scope, pagination, and failure controls keep their host message contract',
   expect(document.getElementById('empty-action')?.hidden).toBe(true);
 });
 
+test('the empty-state scope shortcut moves focus to the All projects control', async () => {
+  await receive(state({ search: 'Sample', count: 0, groups: [] }));
+  const shortcut = document.querySelector<HTMLButtonElement>('#empty-action')!;
+  const allProjects = document.getElementById('all');
+  await interact(() => {
+    shortcut.focus();
+    shortcut.click();
+  });
+  expect(postMessage).toHaveBeenLastCalledWith({ type: 'scope', value: 'all' });
+  expect(document.activeElement).toBe(allProjects);
+
+  await receive(state({ scope: 'all', search: 'Sample' }));
+  expect(document.getElementById('empty')?.hidden).toBe(true);
+  expect(document.activeElement).toBe(allProjects);
+});
+
 test('React controls and hover details use the injected Chinese catalog', async () => {
   await interact(dispose);
   document.body.innerHTML =

@@ -29,6 +29,7 @@ const initialState: ViewState = {
 export function App({ host }: { host: WebviewApi }) {
   const [state, setState] = useState(initialState);
   const header = useRef<HTMLElement>(null);
+  const allProjectsButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const element = header.current;
     if (!element) return;
@@ -58,11 +59,15 @@ export function App({ host }: { host: WebviewApi }) {
     [remember],
   );
   const send = useHostBridge(host, receive);
+  const viewAllProjects = () => {
+    allProjectsButton.current?.focus();
+    send({ type: 'scope', value: 'all' });
+  };
 
   return (
     <>
       <header ref={header}>
-        <ScopeSwitcher scope={state.scope} send={send} />
+        <ScopeSwitcher scope={state.scope} send={send} allProjectsButton={allProjectsButton} />
         <SearchInput value={state.search} send={send} />
         <Toolbar state={state} send={send} />
       </header>
@@ -73,7 +78,7 @@ export function App({ host }: { host: WebviewApi }) {
         register={register}
         tooltip={tooltip}
       />
-      <StatusArea state={state} send={send} />
+      <StatusArea state={state} send={send} onViewAll={viewAllProjects} />
       <ConversationTooltip tooltip={tooltip} />
     </>
   );
