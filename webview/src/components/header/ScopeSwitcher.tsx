@@ -1,7 +1,16 @@
+import type { Ref } from 'react';
+
 import type { Scope } from '../../../../src/model';
 import type { SendMessage } from '../../host/types';
 import { useStrings } from '../../i18n/context';
-export function ScopeSwitcher({ scope, send }: { scope: Scope; send: SendMessage }) {
+
+interface ScopeSwitcherProps {
+  scope: Scope;
+  send: SendMessage;
+  allProjectsButton: Ref<HTMLButtonElement>;
+}
+
+export function ScopeSwitcher({ scope, send, allProjectsButton }: ScopeSwitcherProps) {
   const { t } = useStrings();
   return (
     <div className="scope" role="group" aria-label={t('scope')}>
@@ -15,6 +24,7 @@ export function ScopeSwitcher({ scope, send }: { scope: Scope; send: SendMessage
       </button>
       <button
         id="all"
+        ref={allProjectsButton}
         type="button"
         aria-pressed={scope === 'all'}
         onClick={() => send({ type: 'scope', value: 'all' })}

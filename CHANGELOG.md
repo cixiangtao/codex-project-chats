@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.8](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.7...v1.1.8) (2026-12-07)
+
+### Bug Fixes
+
+* **webview:** 🐛 retain focus after expanding the search scope ([1bea766](https://github.com/cixiangtao/codex-project-chats/commit/1bea7667d6ef644227cbdc01b562818c23286d71))
+
 ## [1.1.7](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.6...v1.1.7) (2026-12-06)
 
 ### Bug Fixes
