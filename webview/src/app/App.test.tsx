@@ -115,6 +115,29 @@ test('busy and opening updates keep existing DOM rows, then restore keyboard foc
   expect(document.activeElement).toBe(original);
 });
 
+test('refresh retains button focus and blocks repeat requests while the list is loading', async () => {
+  await receive(state());
+  const refresh = document.querySelector<HTMLButtonElement>('#refresh')!;
+  await interact(() => {
+    refresh.focus();
+    refresh.click();
+  });
+  expect(postMessage).toHaveBeenLastCalledWith({ type: 'refresh' });
+  const sent = postMessage.mock.calls.length;
+
+  await receive(state({ groups: [], count: 0, busy: true }));
+  expect(document.activeElement).toBe(refresh);
+  expect(refresh.getAttribute('aria-disabled')).toBe('true');
+  await interact(() => refresh.click());
+  expect(postMessage).toHaveBeenCalledTimes(sent);
+
+  await receive(state());
+  expect(document.activeElement).toBe(refresh);
+  expect(refresh.getAttribute('aria-disabled')).toBe('false');
+  await interact(() => refresh.click());
+  expect(postMessage).toHaveBeenCalledTimes(sent + 1);
+});
+
 test('a refresh restores the matching row after results change without stealing search focus', async () => {
   await receive(state());
   await interact(() => row().focus());
