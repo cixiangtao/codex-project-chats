@@ -16,10 +16,12 @@ export function Toolbar({ state, send }: { state: ViewState; send: SendMessage }
         id="refresh"
         className="icon"
         type="button"
-        disabled={state.busy}
+        aria-disabled={state.busy}
         title={t('refresh')}
         aria-label={t('refresh')}
-        onClick={() => send({ type: 'refresh' })}
+        onClick={() => {
+          if (!state.busy) send({ type: 'refresh' });
+        }}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M13 5a5.4 5.4 0 1 0 .1 5M13 1.8V5H9.8" />

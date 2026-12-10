@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.9](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.8...v1.1.9) (2026-12-10)
+
+### Bug Fixes
+
+* **webview:** 🐛 retain focus on the refresh button while loading ([c6088e6](https://github.com/cixiangtao/codex-project-chats/commit/c6088e6ad64b5c5c88cc6af562c24306c16a3548))
+
 ## [1.1.8](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.7...v1.1.8) (2026-12-07)
 
 ### Bug Fixes
