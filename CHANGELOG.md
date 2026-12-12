@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.10](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.9...v1.1.10) (2026-12-12)
+
+### Bug Fixes
+
+* **webview:** 🐛 preserve keyboard focus when retrying a failed load ([127302d](https://github.com/cixiangtao/codex-project-chats/commit/127302d0fa0811012013bce3bdcd9fa858710576))
+
 ## [1.1.9](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.8...v1.1.9) (2026-12-10)
 
 ### Bug Fixes

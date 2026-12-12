@@ -30,6 +30,7 @@ export function App({ host }: { host: WebviewApi }) {
   const [state, setState] = useState(initialState);
   const header = useRef<HTMLElement>(null);
   const allProjectsButton = useRef<HTMLButtonElement>(null);
+  const refreshButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const element = header.current;
     if (!element) return;
@@ -63,13 +64,17 @@ export function App({ host }: { host: WebviewApi }) {
     allProjectsButton.current?.focus();
     send({ type: 'scope', value: 'all' });
   };
+  const retryConversations = () => {
+    refreshButton.current?.focus();
+    send({ type: 'refresh' });
+  };
 
   return (
     <>
       <header ref={header}>
         <ScopeSwitcher scope={state.scope} send={send} allProjectsButton={allProjectsButton} />
         <SearchInput value={state.search} send={send} />
-        <Toolbar state={state} send={send} />
+        <Toolbar state={state} send={send} refreshButton={refreshButton} />
       </header>
       <ConversationList
         state={state}
@@ -78,7 +83,12 @@ export function App({ host }: { host: WebviewApi }) {
         register={register}
         tooltip={tooltip}
       />
-      <StatusArea state={state} send={send} onViewAll={viewAllProjects} />
+      <StatusArea
+        state={state}
+        send={send}
+        onViewAll={viewAllProjects}
+        onRetry={retryConversations}
+      />
       <ConversationTooltip tooltip={tooltip} />
     </>
   );

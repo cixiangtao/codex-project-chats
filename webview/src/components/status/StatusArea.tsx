@@ -6,9 +6,10 @@ interface StatusAreaProps {
   state: ViewState;
   send: SendMessage;
   onViewAll: () => void;
+  onRetry: () => void;
 }
 
-export function StatusArea({ state, send, onViewAll }: StatusAreaProps) {
+export function StatusArea({ state, send, onViewAll, onRetry }: StatusAreaProps) {
   const { t } = useStrings();
   const missing = state.scope === 'current' && !state.hasWorkspace;
   return (
@@ -39,7 +40,7 @@ export function StatusArea({ state, send, onViewAll }: StatusAreaProps) {
       </section>
       <div id="error" role="alert" hidden={!state.error}>
         <p id="error-text">{state.error}</p>
-        <button id="retry" type="button" onClick={() => send({ type: 'refresh' })}>
+        <button id="retry" type="button" onClick={onRetry}>
           {t('retry')}
         </button>
       </div>
