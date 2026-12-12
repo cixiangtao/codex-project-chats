@@ -1,7 +1,16 @@
+import type { Ref } from 'react';
+
 import type { ViewState } from '../../../../src/protocol';
 import type { SendMessage } from '../../host/types';
 import { useStrings } from '../../i18n/context';
-export function Toolbar({ state, send }: { state: ViewState; send: SendMessage }) {
+
+interface ToolbarProps {
+  state: ViewState;
+  send: SendMessage;
+  refreshButton: Ref<HTMLButtonElement>;
+}
+
+export function Toolbar({ state, send, refreshButton }: ToolbarProps) {
   const { t } = useStrings();
   const count = (kind: 'projects' | 'loaded' | 'chats', value: number) =>
     t(`${kind}${value === 1 ? 'One' : 'Other'}`, { count: value });
@@ -14,6 +23,7 @@ export function Toolbar({ state, send }: { state: ViewState; send: SendMessage }
       </span>
       <button
         id="refresh"
+        ref={refreshButton}
         className="icon"
         type="button"
         aria-disabled={state.busy}

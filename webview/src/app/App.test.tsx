@@ -332,6 +332,24 @@ test('scope, pagination, and failure controls keep their host message contract',
   expect(document.getElementById('empty-action')?.hidden).toBe(true);
 });
 
+test('the error retry moves focus to the refresh control as the error disappears', async () => {
+  await receive(state({ error: 'Fixture failure', count: 0, groups: [] }));
+  const retry = document.querySelector<HTMLButtonElement>('#retry')!;
+  const refresh = document.getElementById('refresh');
+  await interact(() => {
+    retry.focus();
+    retry.click();
+  });
+  expect(postMessage).toHaveBeenLastCalledWith({ type: 'refresh' });
+  expect(document.activeElement).toBe(refresh);
+
+  await receive(state({ busy: true, count: 0, groups: [] }));
+  expect(document.getElementById('error')?.hidden).toBe(true);
+  expect(document.activeElement).toBe(refresh);
+  await receive(state());
+  expect(document.activeElement).toBe(refresh);
+});
+
 test('the empty-state scope shortcut moves focus to the All projects control', async () => {
   await receive(state({ search: 'Sample', count: 0, groups: [] }));
   const shortcut = document.querySelector<HTMLButtonElement>('#empty-action')!;
