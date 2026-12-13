@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.11](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.10...v1.1.11) (2026-12-13)
+
+### Bug Fixes
+
+* **scope:** 🐛 keep loaded pages when reselecting the active scope ([df72dcd](https://github.com/cixiangtao/codex-project-chats/commit/df72dcd49d8d3626d56bdca6d6b8d73d84ec0ecf))
+
 ## [1.1.10](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.9...v1.1.10) (2026-12-12)
 
 ### Bug Fixes
