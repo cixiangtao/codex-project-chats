@@ -12,13 +12,16 @@ interface ScopeSwitcherProps {
 
 export function ScopeSwitcher({ scope, send, allProjectsButton }: ScopeSwitcherProps) {
   const { t } = useStrings();
+  const selectScope = (value: Scope) => {
+    if (value !== scope) send({ type: 'scope', value });
+  };
   return (
     <div className="scope" role="group" aria-label={t('scope')}>
       <button
         id="current"
         type="button"
         aria-pressed={scope === 'current'}
-        onClick={() => send({ type: 'scope', value: 'current' })}
+        onClick={() => selectScope('current')}
       >
         {t('current')}
       </button>
@@ -27,7 +30,7 @@ export function ScopeSwitcher({ scope, send, allProjectsButton }: ScopeSwitcherP
         ref={allProjectsButton}
         type="button"
         aria-pressed={scope === 'all'}
-        onClick={() => send({ type: 'scope', value: 'all' })}
+        onClick={() => selectScope('all')}
       >
         {t('all')}
       </button>

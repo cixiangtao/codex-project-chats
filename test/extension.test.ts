@@ -153,6 +153,28 @@ test('ignores searches that only change surrounding whitespace and preserves pag
   expect(mocks.list).toHaveBeenLastCalledWith(['/fixture'], 'match', 'second');
 });
 
+test('reselecting the current scope keeps loaded pages and their cursor', async () => {
+  mocks.list.mockResolvedValueOnce({ ...page('thread-first'), nextCursor: 'second' })
+    .mockResolvedValueOnce({ ...page('thread-second'), nextCursor: 'third' })
+    .mockResolvedValueOnce(page('thread-third'));
+  const fixture = await setup();
+  await fixture.ready();
+  fixture.messages.fire({ type: 'more' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fixture.api.snapshot().count).toBe(2);
+
+  fixture.messages.fire({ type: 'scope', value: 'current' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(mocks.list).toHaveBeenCalledTimes(2);
+  expect(mocks.updateScope).not.toHaveBeenCalled();
+  expect(fixture.api.snapshot().count).toBe(2);
+
+  fixture.messages.fire({ type: 'more' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(mocks.list).toHaveBeenLastCalledWith(['/fixture'], '', 'third');
+  expect(fixture.api.snapshot().count).toBe(3);
+});
+
 test('a slower old search cannot replace a newer result', async () => {
   const older = Promise.withResolvers<ChatPage>();
   mocks.list.mockReturnValueOnce(older.promise).mockResolvedValueOnce(page('thread-newer'));
