@@ -125,6 +125,7 @@ class ProjectChatsView implements vscode.WebviewViewProvider, vscode.Disposable 
       case 'refresh': await this.refresh(); break;
       case 'more': if (!this.busy && this.cursor) await this.load(true); break;
       case 'scope':
+        if (message.value === this.scope) break;
         this.scope = message.value;
         // Invalidate the old query immediately; persisting the preference must not delay it.
         await Promise.all([this.refresh(), this.context.workspaceState.update('scope', this.scope)]);
