@@ -41,3 +41,7 @@ footer {
   font-size: 10px;
   text-align: center;
 }
+#footer:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}

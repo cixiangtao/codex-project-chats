@@ -31,6 +31,10 @@ export function App({ host }: { host: WebviewApi }) {
   const header = useRef<HTMLElement>(null);
   const allProjectsButton = useRef<HTMLButtonElement>(null);
   const refreshButton = useRef<HTMLButtonElement>(null);
+  const loadMoreButton = useRef<HTMLButtonElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const listEnd = useRef<HTMLSpanElement>(null);
+  const wasLoadMoreFocused = useRef(false);
   useLayoutEffect(() => {
     const element = header.current;
     if (!element) return;
@@ -55,10 +59,20 @@ export function App({ host }: { host: WebviewApi }) {
   const receive = useCallback(
     (next: ViewState) => {
       remember();
+      // Capture focus before a final page or an error hides the load-more button.
+      wasLoadMoreFocused.current = document.activeElement === loadMoreButton.current;
       setState(next);
     },
     [remember],
   );
+  useLayoutEffect(() => {
+    if (!wasLoadMoreFocused.current) return;
+    wasLoadMoreFocused.current = false;
+    const active = document.activeElement;
+    if (active !== document.body && active !== loadMoreButton.current) return;
+    if (state.error) retryButton.current?.focus();
+    else if (!state.hasMore) (state.count ? listEnd : refreshButton).current?.focus();
+  }, [state]);
   const send = useHostBridge(host, receive);
   const viewAllProjects = () => {
     allProjectsButton.current?.focus();
@@ -86,6 +100,9 @@ export function App({ host }: { host: WebviewApi }) {
       <StatusArea
         state={state}
         send={send}
+        loadMoreButton={loadMoreButton}
+        retryButton={retryButton}
+        listEnd={listEnd}
         onViewAll={viewAllProjects}
         onRetry={retryConversations}
       />
