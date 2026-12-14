@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.12](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.11...v1.1.12) (2026-12-14)
+
+### Bug Fixes
+
+* **webview:** 🐛 retain focus when loading more chats ([1991e97](https://github.com/cixiangtao/codex-project-chats/commit/1991e979935cabdaf90c677a4fd1be4b054b00b1))
+
 ## [1.1.11](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.10...v1.1.11) (2026-12-13)
 
 ### Bug Fixes
