@@ -332,6 +332,50 @@ test('scope, pagination, and failure controls keep their host message contract',
   expect(document.getElementById('empty-action')?.hidden).toBe(true);
 });
 
+test('pagination keeps focus while loading and moves it below the last page', async () => {
+  await receive(state({ hasMore: true }));
+  const more = document.querySelector<HTMLButtonElement>('#more')!;
+  await interact(() => {
+    more.focus();
+    more.click();
+  });
+  expect(postMessage).toHaveBeenLastCalledWith({ type: 'more' });
+  const sent = postMessage.mock.calls.length;
+
+  await receive(state({ hasMore: true, busy: true }));
+  expect(document.activeElement).toBe(more);
+  expect(more.getAttribute('aria-disabled')).toBe('true');
+  await interact(() => more.click());
+  expect(postMessage).toHaveBeenCalledTimes(sent);
+
+  await receive(state({ hasMore: true }));
+  expect(document.activeElement).toBe(more);
+  expect(more.getAttribute('aria-disabled')).toBe('false');
+  await interact(() => more.click());
+  expect(postMessage).toHaveBeenCalledTimes(sent + 1);
+  await receive(state({ hasMore: true, busy: true }));
+  await receive(state());
+  expect(more.hidden).toBe(true);
+  expect(document.activeElement).toBe(document.getElementById('footer'));
+});
+
+test('pagination failure offers Retry without overriding focus the user moved', async () => {
+  await receive(state({ hasMore: true }));
+  const more = document.getElementById('more')!;
+  const search = document.getElementById('search')!;
+  await interact(() => more.focus());
+  await receive(state({ hasMore: true, busy: true }));
+  await receive(state({ hasMore: true, error: 'Fixture failure' }));
+  expect(document.activeElement).toBe(document.getElementById('retry'));
+
+  await receive(state({ hasMore: true }));
+  await interact(() => more.focus());
+  await receive(state({ hasMore: true, busy: true }));
+  await interact(() => search.focus());
+  await receive(state());
+  expect(document.activeElement).toBe(search);
+});
+
 test('the error retry moves focus to the refresh control as the error disappears', async () => {
   await receive(state({ error: 'Fixture failure', count: 0, groups: [] }));
   const retry = document.querySelector<HTMLButtonElement>('#retry')!;
