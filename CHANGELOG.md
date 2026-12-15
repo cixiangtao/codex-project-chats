@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.13](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.12...v1.1.13) (2026-12-15)
+
+### Bug Fixes
+
+* **webview:** 🐛 restore project expansion across title searches ([68c4240](https://github.com/cixiangtao/codex-project-chats/commit/68c4240a40ec078252385d7b65177dea28a4a2f0))
+
 ## [1.1.12](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.11...v1.1.12) (2026-12-14)
 
 ### Bug Fixes
