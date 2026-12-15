@@ -234,9 +234,7 @@ test('search expansion does not overwrite the saved project collapse state', asy
   await receive(state());
   await advance(0);
   const details = document.querySelector('details')!;
-  await interact(() => {
-    details.open = false;
-  });
+  await interact(() => details.querySelector('summary')!.click());
   await advance(0);
   expect(setState).toHaveBeenLastCalledWith({ collapsed: ['/fixture'], expanded: [] });
   await receive(state({ search: 'Sample' }));
@@ -244,6 +242,31 @@ test('search expansion does not overwrite the saved project collapse state', asy
   await advance(0);
   await receive(state());
   expect(document.querySelector('details')?.open).toBe(false);
+});
+
+test('search preserves a temporary collapse through refresh and reopens matches for a new query', async () => {
+  await receive(state({ search: 'Sample' }));
+  await advance(0);
+  const details = () => document.querySelector('details')!;
+  const toggle = () => details().querySelector('summary')!.click();
+  await interact(toggle);
+  await advance(0);
+  expect(details().open).toBe(false);
+
+  await interact(() => document.getElementById('refresh')!.click());
+  expect(postMessage).toHaveBeenLastCalledWith({ type: 'refresh' });
+  await receive(state({ search: 'Sample', busy: true, count: 0, groups: [] }));
+  await receive(state({ search: 'Sample' }));
+  expect(details().open).toBe(false);
+  await receive(state({ search: 'conversation' }));
+  expect(details().open).toBe(true);
+  await advance(0);
+
+  await interact(toggle);
+  await receive(state());
+  await advance(0);
+  expect(details().open).toBe(true);
+  expect(setState).toHaveBeenLastCalledWith({ collapsed: [], expanded: [] });
 });
 
 test('legacy saved preferences cannot prevent the list from rendering', async () => {

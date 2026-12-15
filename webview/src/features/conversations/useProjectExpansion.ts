@@ -17,13 +17,28 @@ function readExpansionState(value: unknown): ExpansionState {
 }
 
 /** Search expands results temporarily without replacing the user's saved preferences. */
-export function useProjectExpansion(host: WebviewApi) {
+export function useProjectExpansion(host: WebviewApi, search: string) {
   const [preferences, setPreferences] = useState(() => readExpansionState(host.getState()));
+  const [searchExpansion, setSearchExpansion] = useState(() => ({
+    search,
+    collapsed: new Set<string>(),
+  }));
+  // The list stays mounted even when the host clears its groups during a refresh.
+  if (searchExpansion.search !== search) setSearchExpansion({ search, collapsed: new Set() });
   useEffect(() => {
     host.setState(preferences);
   }, [preferences, host]);
   const setOpen = useCallback(
-    (key: string, open: boolean) =>
+    (key: string, open: boolean) => {
+      if (search) {
+        setSearchExpansion((previous) => {
+          const collapsed = new Set(previous.collapsed);
+          if (open) collapsed.delete(key);
+          else collapsed.add(key);
+          return { search, collapsed };
+        });
+        return;
+      }
       setPreferences((previous) => ({
         collapsed: open
           ? previous.collapsed.filter((value) => value !== key)
@@ -31,12 +46,14 @@ export function useProjectExpansion(host: WebviewApi) {
         expanded: open
           ? [...new Set([...previous.expanded, key])]
           : previous.expanded.filter((value) => value !== key),
-      })),
-    [],
+      }));
+    },
+    [search],
   );
-  const isOpen = (group: ProjectGroup, scope: Scope, searching: boolean) =>
-    searching ||
-    (!preferences.collapsed.includes(group.key) &&
-      (scope === 'current' || group.current || preferences.expanded.includes(group.key)));
+  const isOpen = (group: ProjectGroup, scope: Scope) =>
+    search
+      ? !searchExpansion.collapsed.has(group.key)
+      : !preferences.collapsed.includes(group.key) &&
+        (scope === 'current' || group.current || preferences.expanded.includes(group.key));
   return { isOpen, setOpen };
 }
