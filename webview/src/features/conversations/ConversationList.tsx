@@ -23,22 +23,20 @@ export function ConversationList({ state, host, send, tooltip, register }: Conve
   const { locale, t } = useStrings();
   const clock = useVisibleClock();
   const formatTime = useMemo(() => createTimeFormatter(locale, t), [locale, t]);
-  const { isOpen, setOpen } = useProjectExpansion(host);
+  const { isOpen, setOpen } = useProjectExpansion(host, state.search);
   const names = useMemo(() => {
     const counts = new Map<string, number>();
     for (const group of state.groups) counts.set(group.name, (counts.get(group.name) ?? 0) + 1);
     return counts;
   }, [state.groups]);
-  const searching = Boolean(state.search);
   return (
     <main id="groups" aria-label={t('groups')}>
       {state.groups.map((group) => (
         <ProjectGroup
           key={group.key}
           group={group}
-          open={isOpen(group, state.scope, searching)}
+          open={isOpen(group, state.scope)}
           duplicate={(names.get(group.name) ?? 0) > 1}
-          searching={searching}
           setOpen={setOpen}
           opening={state.opening}
           clock={clock}
