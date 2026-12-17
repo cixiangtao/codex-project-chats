@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.14](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.13...v1.1.14) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** 🐛 update Vite to 8.3.7 ([54c8094](https://github.com/cixiangtao/codex-project-chats/commit/54c8094561cf9de71a27a4df9f5ff9a3caaceca5))
+* **webview:** 🐛 wrap scope labels in narrow sidebars ([8b1016f](https://github.com/cixiangtao/codex-project-chats/commit/8b1016f78127d1bec7b971a08e5eb6416e3c94a0))
+
 ## [1.1.13](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.12...v1.1.13) (2026-12-15)
 
 ### Bug Fixes
