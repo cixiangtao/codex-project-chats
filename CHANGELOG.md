@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.15](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.14...v1.1.15) (2026-12-19)
+
+### Bug Fixes
+
+* **routing:** 🐛 clarify Codex conversation open failures ([3ff73ec](https://github.com/cixiangtao/codex-project-chats/commit/3ff73ecacde695035d903912f8a67c54d4f9cb06))
+
 ## [1.1.14](https://github.com/cixiangtao/codex-project-chats/compare/v1.1.13...v1.1.14) (2026-12-17)
 
 ### Bug Fixes

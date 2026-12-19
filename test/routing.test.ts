@@ -46,7 +46,7 @@ test('invalid IDs and a missing official extension cause no navigation', async (
   await expect(openInCodex('../wrong-id')).rejects.toThrow(/format is invalid/);
   expect(api.extensions.getExtension).not.toHaveBeenCalled();
   api.extensions.getExtension.mockReturnValue(undefined);
-  await expect(openInCodex('thread-0001')).rejects.toThrow(/Enable the official/);
+  await expect(openInCodex('thread-0001')).rejects.toThrow(/Install or enable the official/);
   expect(api.commands.executeCommand).not.toHaveBeenCalled();
   expect(api.env.openExternal).not.toHaveBeenCalled();
 });

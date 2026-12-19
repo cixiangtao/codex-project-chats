@@ -4,7 +4,7 @@ import { access, realpath, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { CodexClient } from './client';
-import { openInCodex } from './routing';
+import { CodexRoutingError, openInCodex } from './routing';
 import { groupChats, uniquePaths, type Chat, type Scope } from './model';
 import { parseWebviewMessage, type ViewState } from './protocol';
 import { loadWebviewAssets } from './webview-assets';
@@ -236,8 +236,9 @@ class ProjectChatsView implements vscode.WebviewViewProvider, vscode.Disposable 
     this.opening = id; this.send();
     try {
       await openInCodex(id);
-    } catch {
-      void vscode.window.showErrorMessage(t('errorOpenFailed'), t('copyId')).then(action => {
+    } catch (error) {
+      const message = error instanceof CodexRoutingError ? error.message : t('errorOpenFailed');
+      void vscode.window.showErrorMessage(message, t('copyId')).then(action => {
         if (action) void vscode.env.clipboard.writeText(id);
       });
     } finally { this.opening = null; this.send(); }
