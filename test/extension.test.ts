@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type * as vscode from 'vscode';
+import { createLocalizer } from '../src/i18n';
 import type { ChatPage } from '../src/model';
 
 const mocks = vi.hoisted(() => ({
@@ -8,6 +9,9 @@ const mocks = vi.hoisted(() => ({
   register: vi.fn<(id: string, provider: vscode.WebviewViewProvider) => vscode.Disposable>(),
   readFile: vi.fn<(file: string) => Promise<string>>(),
   updateScope: vi.fn<(key: string, value: unknown) => Promise<void>>(),
+  getExtension: vi.fn(),
+  showErrorMessage: vi.fn<(message: string, action: string) => Promise<string | undefined>>(),
+  writeText: vi.fn<(text: string) => Promise<void>>(),
 }));
 vi.mock('../src/client', () => ({ CodexClient: class {
   constructor(...args: unknown[]) { mocks.construct(...args); }
@@ -18,7 +22,8 @@ vi.mock('node:fs/promises', () => ({
   readFile: mocks.readFile, access: async () => {}, realpath: async (value: string) => value,
 }));
 vi.mock('vscode', () => ({
-  env: { language: 'en' },
+  env: { language: 'en', clipboard: { writeText: mocks.writeText } },
+  extensions: { getExtension: mocks.getExtension },
   Uri: { joinPath: () => ({ toString: () => 'fixture' }) },
   workspace: {
     workspaceFolders: [{ uri: { scheme: 'file', fsPath: '/fixture' } }],
@@ -26,7 +31,7 @@ vi.mock('vscode', () => ({
     onDidChangeWorkspaceFolders: () => ({ dispose() {} }),
     onDidChangeConfiguration: () => ({ dispose() {} }),
   },
-  window: { registerWebviewViewProvider: mocks.register },
+  window: { registerWebviewViewProvider: mocks.register, showErrorMessage: mocks.showErrorMessage },
   commands: { registerCommand: () => ({ dispose() {} }) },
 }));
 import { activate } from '../src/extension';
@@ -77,10 +82,42 @@ beforeEach(() => {
     : '<html>{{LOCALIZATION}}</html>');
   mocks.register.mockReturnValue({ dispose() {} });
   mocks.updateScope.mockReset().mockResolvedValue(undefined);
+  mocks.getExtension.mockReset();
+  mocks.showErrorMessage.mockReset().mockResolvedValue(undefined);
+  mocks.writeText.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => {
   for (const disposable of disposables.splice(0)) disposable.dispose();
   vi.useRealTimers();
+});
+
+test('opening a loaded conversation explains that official Codex is unavailable and offers to copy the ID', async () => {
+  mocks.showErrorMessage.mockResolvedValueOnce('Copy conversation ID');
+  const fixture = await setup();
+  await fixture.ready();
+  fixture.messages.fire({ type: 'open', id: 'thread-default' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(mocks.showErrorMessage).toHaveBeenCalledExactlyOnceWith(
+    'Install or enable the official Codex extension first.', 'Copy conversation ID',
+  );
+  expect(mocks.writeText).toHaveBeenCalledExactlyOnceWith('thread-default');
+  expect(fixture.postMessage.mock.calls.at(-2)?.[0]).toMatchObject({ opening: 'thread-default' });
+  expect(fixture.postMessage.mock.calls.at(-1)?.[0]).toMatchObject({ opening: null });
+});
+
+test('unexpected Codex activation failures use the generic notification', async () => {
+  const activate = vi.fn().mockRejectedValueOnce(new Error('synthetic internal diagnostic'));
+  mocks.getExtension.mockReturnValueOnce({ activate });
+  const fixture = await setup();
+  await fixture.ready();
+  fixture.messages.fire({ type: 'open', id: 'thread-default' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(activate).toHaveBeenCalledOnce();
+  expect(mocks.showErrorMessage).toHaveBeenCalledExactlyOnceWith(
+    createLocalizer('en')('errorOpenFailed'), 'Copy conversation ID',
+  );
+  expect(mocks.writeText).not.toHaveBeenCalled();
+  expect(fixture.postMessage.mock.calls.at(-1)?.[0]).toMatchObject({ opening: null });
 });
 
 test('closing a view cancels search debounce and prevents later background refreshes', async () => {

@@ -57,8 +57,8 @@ const english = {
   "errorClosed": "The conversation list connection was closed.",
   "errorInvalidResponse": "Codex returned an unrecognized conversation list format.",
   "errorInvalidId": "The conversation ID format is invalid.",
-  "errorEnableOfficial": "Enable the official Codex extension first.",
-  "errorRouteRejected": "The official Codex extension did not accept the sidebar navigation request."
+  "errorEnableOfficial": "Install or enable the official Codex extension first.",
+  "errorRouteRejected": "The official Codex extension did not accept the sidebar navigation request. Open Codex and retry."
 } as const;
 
 export type MessageKey = keyof typeof english;
@@ -123,8 +123,8 @@ const chinese: Messages = {
   "errorClosed": "对话列表连接已关闭。",
   "errorInvalidResponse": "Codex 返回了无法识别的列表格式。",
   "errorInvalidId": "会话 ID 格式不正确。",
-  "errorEnableOfficial": "请先启用官方 Codex 扩展。",
-  "errorRouteRejected": "官方 Codex 未接受侧栏跳转请求。"
+  "errorEnableOfficial": "请先安装或启用官方 Codex 扩展。",
+  "errorRouteRejected": "官方 Codex 未接受侧栏跳转请求。请先打开 Codex，再试一次。"
 };
 
 /** Match supported display languages; all other languages fall back to English. */
